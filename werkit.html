@@ -1,0 +1,433 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Werk It" />
+  <meta name="theme-color" content="#0a0a0a" />
+  <title>Werk It</title>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;600;700;800&family=DM+Mono:wght@700&display=swap" rel="stylesheet" />
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    body { background: #0a0a0a; color: #fff; font-family: 'DM Sans', sans-serif; min-height: 100vh; }
+    ::-webkit-scrollbar { display: none; }
+    #app { max-width: 430px; margin: 0 auto; padding-bottom: 60px; }
+
+    /* Header */
+    .header { padding: 48px 20px 20px; }
+    .logo { font-size: 38px; font-weight: 800; letter-spacing: -1px; }
+    .logo span { color: #22c55e; }
+    .logo-sub { color: #4a5568; font-size: 14px; margin-top: 2px; }
+    .date-badge {
+      display: inline-block; background: #1a1f2e; border-radius: 20px;
+      padding: 8px 16px; font-size: 14px; color: #94a3b8; margin-top: 14px;
+      border: 1px solid #1e2535;
+    }
+    .divider { height: 1px; background: #1a1f2e; margin: 20px 20px 0; }
+
+    /* Section label */
+    .section-label { color: #4a5568; font-size: 11px; letter-spacing: 3px; font-weight: 600; padding: 24px 20px 12px; }
+
+    /* Day card */
+    .day-card {
+      margin: 0 16px 10px; border-radius: 16px;
+      background: #111318; border: 1px solid #1a1f2e;
+      overflow: hidden; transition: border-color 0.2s;
+    }
+    .day-card.today { border-color: #22c55e; border-width: 1.5px; }
+    .day-header {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 16px 18px 8px;
+    }
+    .day-left { display: flex; align-items: center; gap: 10px; }
+    .day-dot { width: 8px; height: 8px; border-radius: 50%; background: #2a3349; flex-shrink: 0; }
+    .day-dot.today { background: #22c55e; }
+    .day-name { font-size: 18px; font-weight: 700; }
+    .day-date-small { font-size: 13px; color: #4a5568; margin-top: 1px; }
+    .today-badge { color: #22c55e; font-size: 11px; font-weight: 700; letter-spacing: 1.5px; }
+
+    /* Workout rows */
+    .workout-row {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 10px 18px; cursor: pointer;
+    }
+    .workout-name { font-size: 15px; color: #94a3b8; transition: color 0.2s; }
+    .workout-name.done { color: #4a5568; text-decoration: line-through; }
+    .workout-check {
+      width: 32px; height: 32px; border-radius: 50%;
+      border: 2px solid #2a3349; display: flex; align-items: center;
+      justify-content: center; transition: all 0.2s; flex-shrink: 0;
+      font-size: 14px;
+    }
+    .workout-check.done { background: #22c55e; border-color: #22c55e; }
+
+    /* Edit workouts button */
+    .edit-btn {
+      margin: 4px 18px 14px; padding: 8px 14px;
+      background: #1a1f2e; border: 1px dashed #2a3349;
+      border-radius: 10px; color: #4a5568; font-size: 13px;
+      cursor: pointer; display: flex; align-items: center; gap: 6px;
+      font-family: 'DM Sans', sans-serif; width: calc(100% - 36px);
+      transition: all 0.2s;
+    }
+    .edit-btn:active { background: #1e2535; color: #94a3b8; }
+
+    /* No workouts */
+    .no-workout {
+      padding: 10px 18px 14px; color: #2a3349; font-size: 14px; font-style: italic;
+    }
+
+    /* Calendar */
+    .cal-wrap { margin: 0 16px; }
+    .cal-month-title { font-size: 32px; font-weight: 800; margin-bottom: 16px; }
+    .cal-month-title span { color: #4a5568; font-size: 20px; font-weight: 400; margin-left: 8px; }
+    .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 8px; }
+    .cal-dow { text-align: center; font-size: 11px; color: #4a5568; font-weight: 600; padding-bottom: 4px; }
+    .cal-cell { display: flex; flex-direction: column; align-items: center; gap: 4px; }
+    .cal-circle {
+      width: 38px; height: 38px; border-radius: 50%;
+      border: 2px solid #1a1f2e; display: flex; align-items: center;
+      justify-content: center; transition: all 0.3s;
+    }
+    .cal-circle.partial { border-color: #22c55e; background: #22c55e22; }
+    .cal-circle.all-done { background: #22c55e; border-color: #22c55e; }
+    .cal-circle.today-ring { border-color: #22c55e; }
+    .cal-num { font-size: 10px; color: #4a5568; }
+    .cal-num.today-num { color: #22c55e; font-weight: 700; }
+
+    /* Legend */
+    .legend {
+      display: flex; gap: 20px; margin-top: 20px; padding: 16px;
+      background: #111318; border-radius: 14px; border: 1px solid #1a1f2e;
+    }
+    .legend-item { display: flex; align-items: center; gap: 8px; font-size: 13px; color: #4a5568; }
+    .legend-circle { width: 22px; height: 22px; border-radius: 50%; flex-shrink: 0; }
+
+    /* Data section */
+    .data-section { padding: 0 16px; margin-top: 32px; }
+    .data-label { color: #4a5568; font-size: 11px; letter-spacing: 3px; font-weight: 600; margin-bottom: 14px; }
+    .data-btns { display: flex; gap: 10px; }
+    .data-btn {
+      flex: 1; padding: 16px; border-radius: 14px; border: none;
+      font-size: 15px; font-weight: 700; cursor: pointer;
+      font-family: 'DM Sans', sans-serif; display: flex;
+      align-items: center; justify-content: center; gap: 8px;
+    }
+    .backup-btn { background: #1a1f2e; color: #94a3b8; border: 1px solid #2a3349; }
+    .restore-btn { background: #22c55e; color: #000; }
+
+    /* Modal */
+    .modal-overlay {
+      position: fixed; inset: 0; background: rgba(0,0,0,0.8);
+      display: flex; align-items: flex-end; z-index: 100;
+      animation: fadeIn 0.2s ease;
+    }
+    .modal-sheet {
+      background: #111318; border-radius: 24px 24px 0 0;
+      width: 100%; max-width: 430px; margin: 0 auto;
+      padding: 24px 20px 40px; border: 1px solid #1a1f2e;
+      animation: slideUp 0.3s cubic-bezier(0.34,1.2,0.64,1);
+    }
+    .modal-handle { width: 40px; height: 4px; background: #2a3349; border-radius: 2px; margin: 0 auto 20px; }
+    .modal-title { font-size: 18px; font-weight: 700; margin-bottom: 6px; }
+    .modal-sub { color: #4a5568; font-size: 14px; margin-bottom: 20px; }
+    .workout-tags { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+    .workout-tag {
+      background: #1a1f2e; border: 1px solid #2a3349; border-radius: 20px;
+      padding: 8px 14px; font-size: 14px; color: #94a3b8;
+      display: flex; align-items: center; gap: 8px; cursor: pointer;
+    }
+    .workout-tag .remove { color: #4a5568; font-size: 16px; font-weight: 700; }
+    .add-workout-row { display: flex; gap: 8px; margin-bottom: 8px; }
+    .workout-input {
+      flex: 1; background: #1a1f2e; border: 1px solid #2a3349;
+      color: #fff; border-radius: 12px; padding: 12px 16px;
+      font-size: 15px; font-family: 'DM Sans', sans-serif;
+    }
+    .workout-input::placeholder { color: #2a3349; }
+    .add-btn {
+      background: #22c55e; border: none; color: #000; border-radius: 12px;
+      padding: 12px 18px; font-size: 15px; font-weight: 700;
+      cursor: pointer; font-family: 'DM Sans', sans-serif; white-space: nowrap;
+    }
+    .modal-save {
+      width: 100%; background: #22c55e; border: none; color: #000;
+      border-radius: 14px; padding: 16px; font-size: 16px; font-weight: 700;
+      cursor: pointer; font-family: 'DM Sans', sans-serif; margin-top: 8px;
+    }
+    .quick-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 16px; }
+    .quick-tag {
+      background: #0d1117; border: 1px solid #2a3349; border-radius: 20px;
+      padding: 6px 12px; font-size: 12px; color: #4a5568; cursor: pointer;
+    }
+    .quick-tag:active { border-color: #22c55e; color: #22c55e; }
+
+    @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+    @keyframes slideUp { from { transform: translateY(100%); } to { transform: translateY(0); } }
+  </style>
+</head>
+<body>
+<div id="app"></div>
+
+<script>
+const DAYS = ["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"];
+const MONTHS = ["January","February","March","April","May","June","July","August","September","October","November","December"];
+const MONTHS_SHORT = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+const DOW = ["S","M","T","W","T","F","S"];
+const QUICK = ["Upper Body","Lower Body","Cardio","Abs","Legs","Push","Pull","Full Body","Rest","Yoga","Pilates","Aesthetics","HIIT","Stretching"];
+
+function getIST() {
+  return new Date(new Date().toLocaleString("en-US", { timeZone: "Asia/Kolkata" }));
+}
+function todayKey() {
+  const d = getIST();
+  return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+}
+function dateKey(y, m, day) {
+  return `${y}-${String(m+1).padStart(2,'0')}-${String(day).padStart(2,'0')}`;
+}
+function weekStart(ist) {
+  const d = new Date(ist);
+  d.setDate(d.getDate() - d.getDay());
+  return d;
+}
+function loadData() {
+  try { return JSON.parse(localStorage.getItem("werkit_v1") || "{}"); }
+  catch { return {}; }
+}
+function saveData(d) { localStorage.setItem("werkit_v1", JSON.stringify(d)); }
+
+// state
+let state = {
+  data: loadData(),
+  editingDay: null,   // dateKey being edited
+  editWorkouts: [],   // temp list while editing
+  newWorkout: "",
+};
+function setState(p) { state = {...state, ...p}; render(); }
+
+// ── helpers ──────────────────────────────────────────────
+function getDayData(key) {
+  return state.data[key] || { workouts: [], done: [] };
+}
+function toggleDone(key, workout) {
+  const data = {...state.data};
+  if (!data[key]) data[key] = { workouts: [], done: [] };
+  const done = [...(data[key].done||[])];
+  const idx = done.indexOf(workout);
+  if (idx >= 0) done.splice(idx, 1); else done.push(workout);
+  data[key] = {...data[key], done};
+  saveData(data);
+  setState({data});
+}
+function openEdit(key) {
+  const d = getDayData(key);
+  setState({ editingDay: key, editWorkouts: [...(d.workouts||[])], newWorkout: "" });
+}
+function saveEdit() {
+  const data = {...state.data};
+  const key = state.editingDay;
+  if (!data[key]) data[key] = { workouts: [], done: [] };
+  // Remove done entries for removed workouts
+  const done = (data[key].done||[]).filter(d => state.editWorkouts.includes(d));
+  data[key] = { workouts: [...state.editWorkouts], done };
+  saveData(data);
+  setState({ data, editingDay: null });
+}
+function removeWorkout(w) {
+  setState({ editWorkouts: state.editWorkouts.filter(x => x !== w) });
+}
+function addWorkout(w) {
+  const name = (w || state.newWorkout).trim();
+  if (!name || state.editWorkouts.includes(name)) return;
+  setState({ editWorkouts: [...state.editWorkouts, name], newWorkout: "" });
+  setTimeout(() => { const el = document.getElementById("workoutInput"); if(el) el.value = ""; }, 10);
+}
+
+// ── calendar status ──────────────────────────────────────
+function getDayStatus(key) {
+  const d = state.data[key];
+  if (!d || !d.workouts || d.workouts.length === 0) return "empty";
+  const done = (d.done||[]).length;
+  if (done === 0) return "none";
+  if (done >= d.workouts.length) return "all";
+  return "partial";
+}
+
+// ── render ───────────────────────────────────────────────
+function render() {
+  const ist = getIST();
+  const tk = todayKey();
+  const ws = weekStart(ist);
+
+  // Build this week's days
+  const weekDays = [];
+  for (let i = 0; i < 7; i++) {
+    const d = new Date(ws);
+    d.setDate(ws.getDate() + i);
+    const key = `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+    weekDays.push({ d, key, name: DAYS[d.getDay()], dateStr: `${MONTHS_SHORT[d.getMonth()]} ${d.getDate()}` });
+  }
+
+  // Week cards
+  const weekHTML = weekDays.map(({d, key, name, dateStr}) => {
+    const isToday = key === tk;
+    const dayData = getDayData(key);
+    const workouts = dayData.workouts || [];
+    const done = dayData.done || [];
+
+    const workoutRows = workouts.map(w => {
+      const isDone = done.includes(w);
+      return `<div class="workout-row" onclick="toggleDone('${key}','${w.replace(/'/g,"\\'")}')">
+        <span class="workout-name ${isDone?'done':''}">${w}</span>
+        <div class="workout-check ${isDone?'done':''}">${isDone?'✓':''}</div>
+      </div>`;
+    }).join("");
+
+    const emptyMsg = workouts.length === 0
+      ? `<div class="no-workout">No workouts set</div>` : "";
+
+    return `<div class="day-card ${isToday?'today':''}">
+      <div class="day-header">
+        <div class="day-left">
+          <div class="day-dot ${isToday?'today':''}"></div>
+          <div>
+            <div class="day-name">${name}</div>
+            <div class="day-date-small">${dateStr}</div>
+          </div>
+        </div>
+        ${isToday ? '<span class="today-badge">TODAY</span>' : ''}
+      </div>
+      ${workoutRows}
+      ${emptyMsg}
+      <button class="edit-btn" onclick="openEdit('${key}')">
+        ✏️ ${workouts.length > 0 ? 'Edit workouts' : 'Add workouts'}
+      </button>
+    </div>`;
+  }).join("");
+
+  // Calendar
+  const calYear = ist.getFullYear();
+  const calMonth = ist.getMonth();
+  const firstDay = new Date(calYear, calMonth, 1).getDay();
+  const daysInMonth = new Date(calYear, calMonth+1, 0).getDate();
+  const totalCells = Math.ceil((firstDay + daysInMonth) / 7) * 7;
+
+  let calCells = "";
+  for (let i = 0; i < totalCells; i++) {
+    const dayNum = i - firstDay + 1;
+    if (dayNum < 1 || dayNum > daysInMonth) {
+      calCells += `<div class="cal-cell"></div>`; continue;
+    }
+    const dk = dateKey(calYear, calMonth, dayNum);
+    const status = getDayStatus(dk);
+    const isToday = dk === tk;
+    let circleClass = "cal-circle";
+    if (status === "all") circleClass += " all-done";
+    else if (status === "partial") circleClass += " partial";
+    else if (isToday) circleClass += " today-ring";
+    calCells += `<div class="cal-cell">
+      <div class="${circleClass}"></div>
+      <div class="cal-num ${isToday?'today-num':''}">${dayNum}</div>
+    </div>`;
+  }
+
+  // Modal
+  let modalHTML = "";
+  if (state.editingDay) {
+    const dk = state.editingDay;
+    const dayObj = weekDays.find(w => w.key === dk);
+    const dayLabel = dayObj ? `${dayObj.name}, ${dayObj.dateStr}` : dk;
+    const tags = state.editWorkouts.map(w =>
+      `<div class="workout-tag">${w}<span class="remove" onclick="removeWorkout('${w.replace(/'/g,"\\'")}')">×</span></div>`
+    ).join("");
+    const quickTags = QUICK.filter(q => !state.editWorkouts.includes(q)).map(q =>
+      `<div class="quick-tag" onclick="addWorkout('${q}')">${q}</div>`
+    ).join("");
+
+    modalHTML = `<div class="modal-overlay" onclick="closeModal(event)">
+      <div class="modal-sheet" onclick="event.stopPropagation()">
+        <div class="modal-handle"></div>
+        <div class="modal-title">${dayLabel}</div>
+        <div class="modal-sub">Tap to remove • Add from quick list or type your own</div>
+        <div class="workout-tags">${tags}</div>
+        <div class="add-workout-row">
+          <input class="workout-input" id="workoutInput" type="text" placeholder="Custom workout..." value="${state.newWorkout}" oninput="state.newWorkout=this.value" onkeydown="if(event.key==='Enter')addWorkout()" />
+          <button class="add-btn" onclick="addWorkout()">Add</button>
+        </div>
+        <div class="quick-tags">${quickTags}</div>
+        <button class="modal-save" onclick="saveEdit()">Save</button>
+      </div>
+    </div>`;
+  }
+
+  document.getElementById("app").innerHTML = `
+    <div class="header">
+      <div class="logo">WERK<span>IT</span></div>
+      <div class="logo-sub">Track your weekly exercise splits</div>
+      <div class="date-badge">${DAYS[ist.getDay()].slice(0,3)}, ${MONTHS_SHORT[ist.getMonth()]} ${ist.getDate()}</div>
+    </div>
+    <div class="divider"></div>
+
+    <div class="section-label">THIS WEEK</div>
+    ${weekHTML}
+
+    <div class="divider" style="margin-top:24px"></div>
+    <div class="section-label">MONTHLY ACTIVITY</div>
+    <div class="cal-wrap">
+      <div class="cal-month-title">${MONTHS[calMonth]}<span>${calYear}</span></div>
+      <div class="cal-grid">
+        ${DOW.map(d => `<div class="cal-dow">${d}</div>`).join("")}
+        ${calCells}
+      </div>
+      <div class="legend">
+        <div class="legend-item"><div class="legend-circle" style="border:2px solid #1a1f2e"></div>None done</div>
+        <div class="legend-item"><div class="legend-circle" style="border:2px solid #22c55e;background:#22c55e22"></div>Partial</div>
+        <div class="legend-item"><div class="legend-circle" style="background:#22c55e"></div>All done</div>
+      </div>
+    </div>
+
+
+
+    ${modalHTML}
+  `;
+
+  attachHandlers();
+}
+
+function attachHandlers() {}
+
+window.toggleDone = toggleDone;
+window.openEdit = openEdit;
+window.saveEdit = saveEdit;
+window.removeWorkout = removeWorkout;
+window.addWorkout = addWorkout;
+window.closeModal = (e) => { if(e.target.classList.contains('modal-overlay')) setState({editingDay:null}); };
+
+
+
+// Auto refresh at midnight IST
+function msToMidnight() {
+  const ist = getIST();
+  const mid = new Date(ist); mid.setHours(24,0,0,0);
+  return mid - ist;
+}
+setTimeout(() => { render(); setInterval(render, 86400000); }, msToMidnight());
+
+// PWA
+const manifest = {
+  name:"Werk It", short_name:"Werk It", display:"standalone",
+  background_color:"#0a0a0a", theme_color:"#0a0a0a", start_url:".",
+  icons:[{src:"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='110' fill='%230a0a0a'/%3E%3Ctext x='256' y='320' text-anchor='middle' font-family='Arial Black' font-size='180' font-weight='900' fill='white'%3EW%3C/text%3E%3Ctext x='256' y='320' text-anchor='middle' font-family='Arial Black' font-size='180' font-weight='900' fill='%2322c55e' opacity='0.5'%3EW%3C/text%3E%3C/svg%3E",sizes:"512x512",type:"image/svg+xml",purpose:"any maskable"}]
+};
+const mb = new Blob([JSON.stringify(manifest)],{type:"application/json"});
+const ml = document.createElement("link"); ml.rel="manifest"; ml.href=URL.createObjectURL(mb);
+document.head.appendChild(ml);
+
+render();
+</script>
+</body>
+</html>
